@@ -23,9 +23,9 @@
 
       hideAll: false,
       sidebar: true,
-      headerPills: true,
       caption: true,
       progressBar: true,
+      playbackControls: true,
 
       navButtons: true,
       avatar: true,
@@ -52,6 +52,11 @@
   const ACTIVE_CLS = 'tt-iv-active';
   const STYLE_ID = 'tt-minimalist-feed-style';
   const UI_ID = 'tt-minimalist-feed-ui';
+  const CSS_OPTION_KEYS = ['squareCorners', 'autoHideVideoList'];
+  const VISIBILITY_KEYS = [
+    'sidebar', 'caption', 'progressBar', 'playbackControls', 'navButtons',
+    'avatar', 'likeButton', 'commentButton', 'favoriteButton', 'shareButton', 'musicButton',
+  ];
 
   function getStorage(key, fallback) {
     try {
@@ -98,14 +103,36 @@
     const C = [];
 
     C.push(`
+html.${ROOT_CLS} #app-header,
 html.${ROOT_CLS} #app-header > [class*="DivHeaderWrapperMain"],
+html.${ROOT_CLS} #app > div > div:has([data-e2e="nav-foryou"]):not(:has(main[id^="main-content-"], article[data-e2e="recommend-list-item-container"])),
+html.${ROOT_CLS} .tt-target-sidebar,
 html.${ROOT_CLS} [class*="DivSideNavPlaceholderContainer"],
 html.${ROOT_CLS} #fixed-top-container,
 html.${ROOT_CLS} [class*="DivFixedBottomContainer"],
 html.${ROOT_CLS} tiktok-cookie-banner { display: none !important; }
 html.${ROOT_CLS} #app-header > div:has([data-e2e="search-box"]),
 html.${ROOT_CLS} [class*="BaseBodyContainer"] > div:has([data-e2e="nav-foryou"]) { display: none !important; }
+html.tt-opt-autoHideVideoList:not(.tt-show-video-list) [data-e2e="video-detail-side-banners"],
+html.tt-opt-autoHideVideoList:not(.tt-show-video-list) [data-e2e="video-detail-anchoring-panel"],
+html.tt-opt-autoHideVideoList:not(.tt-show-video-list) .tt-target-relatedPanel,
+html.tt-opt-autoHideVideoList:not(.tt-show-video-list) :has([data-e2e="video-detail-anchoring-panel"]):not(:has(video, [data-e2e="anchoring-player-column"], [data-e2e="feed-video"])),
+html.tt-opt-autoHideVideoList:not(.tt-show-video-list) :has([class*="tux-tabbar__"]):not(:has(video, [data-e2e="anchoring-player-column"], [data-e2e="feed-video"])),
 html.tt-opt-autoHideVideoList:not(.tt-show-video-list) [class*="DivVideoList"] { display: none !important; }
+html.tt-route-video.tt-opt-autoHideVideoList:not(.tt-show-video-list) #column-list-container {
+  padding-right: 0 !important;
+}
+html.tt-route-video.tt-opt-autoHideVideoList:not(.tt-show-video-list) [data-e2e="feed-video"] {
+  max-width: none !important;
+  width: 100% !important;
+  flex: 1 1 auto !important;
+}
+html.tt-route-video.tt-opt-autoHideVideoList:not(.tt-show-video-list) [data-e2e="feed-video"] > canvas {
+  margin-inline: auto !important;
+}
+html.tt-route-video.tt-opt-autoHideVideoList:not(.tt-show-video-list) [data-e2e="feed-video"] video {
+  object-fit: contain !important;
+}
 html[data-theme="dark"].${ROOT_CLS}, html[data-theme="dark"].${ROOT_CLS} body { background: #000 !important; }
 html:not([data-theme="dark"]).${ROOT_CLS}, html:not([data-theme="dark"]).${ROOT_CLS} body { background: #fff !important; }
 html.${ROOT_CLS} body { overflow-x: clip !important; }
@@ -141,6 +168,17 @@ html.${ROOT_CLS}.tt-route-video main[id^="main-content-"] {
   width: 100vw !important;
   max-width: 100vw !important;
   margin: 0 auto !important;
+}
+html.${ROOT_CLS}.tt-route-video div#main-content-video_detail {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  margin: 0 !important;
+}
+html.${ROOT_CLS}.${COMMENTS_CLS}.tt-route-video div#main-content-video_detail {
+  width: calc(100vw - var(--tt-comments-width, 350px)) !important;
+  max-width: calc(100vw - var(--tt-comments-width, 350px)) !important;
+  margin-right: auto !important;
+  margin-left: 0 !important;
 }
 
 html.${ROOT_CLS} [class*="DivFeedPageVideoItem"],
@@ -214,6 +252,19 @@ html.tt-opt-squareCorners [class*="SectionMediaCardContainer"] [class*="BasePlay
 html.tt-opt-squareCorners [class*="SectionMediaCardContainer"] [class*="DivMediaCardOverlay"],
 html.tt-opt-squareCorners [class*="SectionMediaCardContainer"] [class*="DivMediaCardOverlayBottomSection"],
 html.tt-opt-squareCorners [class*="SectionMediaCardContainer"] [class*="DivMediaCardOverlayBottom"] {
+  border-radius: 0 !important;
+}
+html.tt-opt-squareCorners #column-list-container,
+html.tt-opt-squareCorners article[data-e2e="recommend-list-item-container"],
+html.tt-opt-squareCorners article[data-e2e="recommend-list-item-container"] > div,
+html.tt-opt-squareCorners [data-e2e="feed-video"],
+html.tt-opt-squareCorners [data-e2e="feed-video"] > div,
+html.tt-opt-squareCorners [data-e2e="feed-video"] > div > div,
+html.tt-opt-squareCorners [data-e2e="feed-video"] [style*="border-radius"],
+html.tt-opt-squareCorners [data-e2e="anchoring-ambient"],
+html.tt-opt-squareCorners [data-e2e="anchoring-ambient"] > div,
+html.tt-opt-squareCorners [data-e2e="anchoring-chrome-host"],
+html.tt-opt-squareCorners [data-e2e="anchoring-player-column"] {
   border-radius: 0 !important;
 }
 html.tt-opt-squareCorners [class*="SectionMediaCardContainer"] [class*="BasePlayerContainer"] > [class*="DivContainer"] {
@@ -402,11 +453,12 @@ html.${ROOT_CLS} body::-webkit-scrollbar { display: none !important; }`);
     }
 
     C.push(`
+html.tt-hide-sidebar .tt-target-sidebar,
+html.tt-hide-sidebar #app > div > div:has([data-e2e="nav-foryou"]):not(:has(main[id^="main-content-"], article[data-e2e="recommend-list-item-container"])),
 html.tt-hide-sidebar [class*="BaseBodyContainer"] > div:has([data-e2e="nav-foryou"]),
 html.tt-hide-sidebar [class*="DivSideNavPlaceholderContainer"],
 html.tt-hide-sidebar [class*="DivSideNavContainer"] {
-  visibility: hidden !important;
-  pointer-events: none !important;
+  display: none !important;
 }
 html.tt-route-profile [class*="BaseBodyContainer"] > div:has([data-e2e="nav-foryou"]),
 html.tt-route-profile [class*="DivSideNavPlaceholderContainer"],
@@ -414,33 +466,47 @@ html.tt-route-profile [class*="DivSideNavContainer"] {
   visibility: visible !important;
   pointer-events: auto !important;
 }
-html.tt-hide-headerPills #top-right-action-bar,
-html.tt-hide-headerPills #app-header [class*="DivHeaderRightContainer"],
-html.tt-hide-headerPills #app-header > div:not(:has([data-e2e="tiktok-logo"])):not(:has([data-e2e="search-box"])):not(:has(form)),
-html.tt-hide-headerPills #app-header > div > div:not(:has([data-e2e="tiktok-logo"])):not(:has([data-e2e="search-box"])):not(:has(form)),
-html.tt-hide-headerPills #app-header > [class*="DivHeaderWrapperMain"] > div:last-child:not(:first-child),
-html.tt-hide-headerPills #app-header > div:last-child:not(:first-child):not(:has(form)),
-html.tt-hide-headerPills [class*="VideoDetailContentPanelSpacer"],
+html.tt-hide-caption .tt-target-caption,
+html.tt-hide-caption [data-e2e="anchoring-description-layer"],
 html.tt-hide-caption [class*="DivMediaCardOverlayBottomSection"],
+html.tt-hide-progressBar .tt-target-progressBar,
+html.tt-hide-progressBar [data-e2e="anchoring-progress-bar"],
 html.tt-hide-progressBar [class*="DivVideoProgressContainer"] {
   display: none !important;
 }
+html.tt-hide-playbackControls .tt-target-playbackControls,
+html.tt-hide-playbackControls [data-e2e="anchoring-playback-chrome"] [role="toolbar"],
+html.tt-hide-playbackControls [class*="DivControlBarContainer"],
+html.tt-hide-playbackControls [class*="DivBottomControlContainer"] {
+  display: none !important;
+}
+html.tt-hide-navButtons .tt-target-navButtons,
+html.tt-hide-navButtons [data-e2e="anchoring-scroll-controls"],
 html.tt-hide-navButtons [class*="DivFeedNavigationContainer"],
+html.tt-hide-avatar .tt-target-avatar,
+html.tt-hide-avatar [data-e2e="cinema-creator-avatar"],
+html.tt-hide-avatar [data-e2e="cinema-video-info-follow"],
+html.tt-hide-avatar [data-e2e="video-author-avatar"],
+html.tt-hide-avatar [data-e2e="feed-follow"],
 html.tt-hide-avatar [class*="DivAvatarActionItemContainer"],
+html.tt-hide-likeButton .tt-target-likeButton,
 html.tt-hide-likeButton [data-e2e="like-icon"], html.tt-hide-likeButton [data-e2e="like-count"],
+html.tt-hide-commentButton .tt-target-commentButton,
 html.tt-hide-commentButton [data-e2e="comment-icon"], html.tt-hide-commentButton [data-e2e="comment-count"],
+html.tt-hide-favoriteButton .tt-target-favoriteButton,
 html.tt-hide-favoriteButton [data-e2e="favorite-icon"], html.tt-hide-favoriteButton [data-e2e="favorite-count"],
+html.tt-hide-shareButton .tt-target-shareButton,
 html.tt-hide-shareButton [data-e2e="share-icon"], html.tt-hide-shareButton [data-e2e="share-count"],
-html.tt-hide-musicButton [data-e2e="video-music"] {
-  visibility: hidden !important;
-  pointer-events: none !important;
-  height: 0 !important;
-  min-height: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: none !important;
-  opacity: 0 !important;
-  overflow: hidden !important;
+html.tt-hide-musicButton .tt-target-musicButton,
+html.tt-hide-musicButton .tt-target-tagSpacer,
+html.tt-hide-musicButton [data-e2e="video-music"],
+html.tt-hide-musicButton a[href^="/music/"],
+html.tt-hide-musicButton a[href*="/music/"][aria-label*="music" i],
+html.tt-hide-musicButton .tt-target-caption a[href*="/tag/"],
+html.tt-hide-musicButton [data-e2e="video-desc"] a[href*="/tag/"],
+html.tt-hide-musicButton [data-e2e="anchoring-description-layer"] a[href*="/tag/"],
+html.tt-hide-musicButton [class*="DivMediaCardOverlayBottomSection"] a[href*="/tag/"] {
+  display: none !important;
 }
 `);
 
@@ -545,7 +611,7 @@ html.${ROOT_CLS} [class*="DivTabContainer"] {
   function commentsOpen() {
     if (isSearchRoute()) return false;
     return !!document.querySelector(
-      '[class*="SectionCommentSidebarContainer"], [class*="DivCommentContainer"], [class*="AsideCommentSidebar"], [class*="DivCommentSidebar"]'
+      '[data-e2e="comment-sidebar"], [data-e2e="comment-list"], [class*="comment-sidebar-transition-enter"], [class*="SectionCommentSidebarContainer"], [class*="DivCommentContainer"], [class*="AsideCommentSidebar"], [class*="DivCommentSidebar"]'
     );
   }
 
@@ -808,29 +874,186 @@ html.${ROOT_CLS} [class*="DivTabContainer"] {
     setStorage(STORAGE_KEYS.BG_PLAY, bgPlaybackEnabled);
   }
 
+  function markTarget(el, key) {
+    if (el && el !== document.body && el !== document.documentElement) {
+      el.classList.add('tt-target-' + key);
+    }
+  }
+
+  function markVisibilityTargets() {
+    const navLink = document.querySelector('[data-e2e="nav-foryou"]');
+    if (navLink) {
+      const app = document.querySelector('#app');
+      const layout = app
+        ? Array.from(app.children).find(child => child.id !== 'app-header' && child.contains(navLink)) || null
+        : null;
+      let sidebar = null;
+      let feedContent = null;
+      if (layout) {
+        feedContent = layout.querySelector('#main-content-homepage_hot, #main-content-video_detail, main[id^="main-content-"], article[data-e2e="recommend-list-item-container"]');
+        sidebar = Array.from(layout.children).find(child => child.contains(navLink) && !(feedContent && child.contains(feedContent))) || null;
+      }
+      if (!sidebar) {
+        sidebar = navLink;
+        while (
+          sidebar.parentElement &&
+          sidebar.parentElement !== layout &&
+          sidebar.parentElement !== document.body &&
+          sidebar.parentElement.id !== 'app'
+        ) {
+          sidebar = sidebar.parentElement;
+        }
+      }
+      if (sidebar && sidebar !== layout && sidebar !== document.body && !(feedContent && sidebar.contains(feedContent)) && !sidebar.querySelector('article[data-e2e="recommend-list-item-container"]')) {
+        markTarget(sidebar, 'sidebar');
+      }
+    }
+
+    const captionLayer = document.querySelector('[data-e2e="anchoring-description-layer"]');
+    if (captionLayer) {
+      markTarget(captionLayer, 'caption');
+    } else {
+      const videoDesc = document.querySelector('[data-e2e="video-desc"]');
+      if (videoDesc) {
+        let node = videoDesc;
+        while (node.parentElement && node.parentElement !== document.body) {
+          const parent = node.parentElement;
+          if (parent.matches('article, main, [data-e2e="feed-video"]')) break;
+          const rect = parent.getBoundingClientRect();
+          if (rect.height > Math.min(240, window.innerHeight * 0.35)) break;
+          if (parent.querySelector('video, [role="slider"], [data-e2e="anchoring-progress-bar"], [data-e2e="anchoring-playback-chrome"]')) break;
+          node = parent;
+        }
+        markTarget(node, 'caption');
+      }
+    }
+
+    document.querySelectorAll('[data-e2e="anchoring-progress-bar"]').forEach(el => markTarget(el, 'progressBar'));
+    document.querySelectorAll('[data-e2e="anchoring-playback-chrome"] [role="toolbar"]').forEach(el => markTarget(el, 'playbackControls'));
+    document.querySelectorAll('[role="slider"][aria-label*="progress" i]').forEach(slider => {
+      let node = slider;
+      while (node.parentElement && node.parentElement !== document.body) {
+        const parent = node.parentElement;
+        if (parent.matches('article, main, [data-e2e="feed-video"]')) break;
+        if (Array.from(parent.children).some(child => child !== node && (child.innerText || '').trim())) break;
+        const rect = parent.getBoundingClientRect();
+        if (rect.height > 32 || rect.width > window.innerWidth * 0.95) break;
+        node = parent;
+      }
+      markTarget(node, 'progressBar');
+    });
+
+    const scrollControls = document.querySelector('[data-e2e="anchoring-scroll-controls"]');
+    if (scrollControls) markTarget(scrollControls, 'navButtons');
+
+    const avatar = document.querySelector('[data-e2e="video-author-avatar"]');
+    const legacyFollow = avatar && avatar.parentElement ? avatar.parentElement.querySelector('[data-e2e="feed-follow"]') : null;
+    if (avatar && legacyFollow) {
+      let common = avatar.parentElement;
+      while (common && !common.contains(legacyFollow)) common = common.parentElement;
+      if (common && !common.querySelector('video, [data-e2e="video-desc"], [data-e2e="anchoring-description-layer"]')) {
+        markTarget(common, 'avatar');
+      }
+    }
+    document.querySelectorAll('[data-e2e="cinema-creator-avatar"], [data-e2e="cinema-video-info-follow"], [data-e2e="video-author-avatar"], [data-e2e="feed-follow"]').forEach(el => {
+      if (!el.closest('.tt-target-avatar')) markTarget(el, 'avatar');
+    });
+
+    const relatedPanelSeeds = [
+      ...document.querySelectorAll('[data-e2e="video-detail-anchoring-panel"], .video-detail-tabs'),
+    ];
+    document.querySelectorAll('[class*="tux-tabbar__"]').forEach(tabbar => {
+      const text = (tabbar.innerText || '').toLowerCase();
+      if (text.includes('comments') && text.includes('you may like')) relatedPanelSeeds.push(tabbar);
+    });
+    relatedPanelSeeds.forEach(panel => {
+      let wrapper = panel;
+      let outermost = null;
+      while (wrapper && wrapper !== document.body && wrapper !== document.documentElement) {
+        if (
+          wrapper.matches('#app, main, article') ||
+          wrapper.querySelector('video, [data-e2e="anchoring-player-column"], [data-e2e="feed-video"]')
+        ) {
+          break;
+        }
+        outermost = wrapper;
+        wrapper = wrapper.parentElement;
+      }
+      if (outermost) markTarget(outermost, 'relatedPanel');
+    });
+
+    const actionSelectors = {
+      likeButton: '[data-e2e="like-icon"]',
+      commentButton: '[data-e2e="comment-icon"]',
+      favoriteButton: '[data-e2e="favorite-icon"]',
+      shareButton: '[data-e2e="share-icon"]',
+      musicButton: '[data-e2e="video-music"]',
+    };
+    Object.entries(actionSelectors).forEach(([key, selector]) => {
+      const otherSelectors = Object.entries(actionSelectors)
+        .filter(([otherKey]) => otherKey !== key)
+        .map(([, otherSelector]) => otherSelector)
+        .join(',');
+      document.querySelectorAll(selector).forEach(icon => {
+        let node = icon;
+        while (node.parentElement && node.parentElement !== document.body) {
+          const parent = node.parentElement;
+          if (parent.matches('article, main, body')) break;
+          if (otherSelectors && parent.querySelector(otherSelectors)) break;
+          if (parent.querySelector('video, [data-e2e="video-desc"], [data-e2e="anchoring-description-layer"], [data-e2e="anchoring-playback-chrome"]')) break;
+          node = parent;
+        }
+        markTarget(node, key);
+      });
+    });
+
+    document.querySelectorAll('a[href^="/music/"], a[href*="/music/"][aria-label*="music" i]').forEach(link => {
+      let node = link;
+      const parent = link.parentElement;
+      if (
+        parent &&
+        !parent.matches('[data-e2e="anchoring-description-layer"], [data-e2e="video-desc"], body, main, article') &&
+        !parent.querySelector('[data-e2e="video-desc"], [data-e2e="cinema-creator-identity"]') &&
+        parent.getBoundingClientRect().height < 80
+      ) {
+        node = parent;
+      }
+      markTarget(node, 'musicButton');
+    });
+
+    document.querySelectorAll('.tt-target-tagSpacer').forEach(el => el.classList.remove('tt-target-tagSpacer'));
+    document.querySelectorAll('[data-e2e="video-desc"], [data-e2e="anchoring-description-layer"], [class*="DivMediaCardOverlayBottomSection"]').forEach(root => {
+      root.querySelectorAll('a[href*="/tag/"]').forEach(link => {
+        [link.previousElementSibling, link.nextElementSibling].forEach(sibling => {
+          if (sibling && sibling.matches('span') && !sibling.textContent.trim()) {
+            markTarget(sibling, 'tagSpacer');
+          }
+        });
+      });
+    });
+  }
+
   function applySettings() {
     setStorage(STORAGE_KEYS.SETTINGS, settings);
     const html = document.documentElement;
     const isSearch = isSearchRoute();
 
     if (isSearch) {
-      Object.keys(settings).forEach(key => {
-        if (key === 'hideAll') return;
+      [...CSS_OPTION_KEYS, ...VISIBILITY_KEYS].forEach(key => {
         html.classList.remove('tt-opt-' + key);
         html.classList.remove('tt-hide-' + key);
       });
     } else {
-      const hideAll = settings.hideAll;
-      Object.keys(settings).forEach(key => {
-        if (key === 'hideAll') return;
-        if (['squareCorners', 'fullscreenButton', 'muteButton', 'autoHideVideoList'].includes(key)) {
-          html.classList.toggle('tt-opt-' + key, settings[key]);
-        } else {
-          html.classList.toggle('tt-hide-' + key, hideAll || !settings[key]);
-        }
+      const hideAll = !!settings.hideAll;
+      CSS_OPTION_KEYS.forEach(key => {
+        html.classList.toggle('tt-opt-' + key, !!settings[key]);
+      });
+      VISIBILITY_KEYS.forEach(key => {
+        html.classList.toggle('tt-hide-' + key, hideAll || !settings[key]);
       });
     }
 
+    markVisibilityTargets();
     syncUi();
   }
 
@@ -879,8 +1102,7 @@ html.${ROOT_CLS} [class*="DivTabContainer"] {
 
     if (!extensionActive) {
       html.classList.remove(ROOT_CLS, COMMENTS_CLS, 'tt-comments-open', 'tt-show-video-list', 'tt-route-video', 'tt-route-profile');
-      Object.keys(settings).forEach(key => {
-        if (key === 'hideAll') return;
+      [...CSS_OPTION_KEYS, ...VISIBILITY_KEYS].forEach(key => {
         html.classList.remove('tt-opt-' + key, 'tt-hide-' + key);
       });
       if (ui) ui.style.display = 'none';
@@ -1056,6 +1278,7 @@ html.${ROOT_CLS} [class*="DivTabContainer"] {
 
   setInterval(() => {
     injectStyle();
+    if (document.body) markVisibilityTargets();
     if (location.href !== lastVideoUrl) {
       lastVideoUrl = location.href;
       if (navigatedByLink || (!isOnVideoUrl() && !['/foryou', '/following', '/friends'].includes(location.pathname))) {

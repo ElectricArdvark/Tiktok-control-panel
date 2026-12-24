@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TikTok Control Panel
 // @namespace    https://tampermonkey.net/
-// @version      1.3
+// @version      1.4
 // @description  Control panel for TikTok: customize element visibility (sidebar, action bar, captions, pills...), enable background playback, arrow seeking, spacebar to pause, minimalist mode...
 // @author       ElectricArdvark https://github.com/ElectricArdvark
 // @updateURL    https://raw.githubusercontent.com/ElectricArdvark/Tiktok-control-panel/main/userscript/tiktok-control-panel.user.js

@@ -25,6 +25,32 @@ html.tt-opt-autoHideVideoList:not(.tt-show-video-list) [class*="DivVideoList"] {
   display: none !important;
 }
 
+html.tt-opt-autoHideVideoList:not(.tt-show-video-list) [data-e2e="video-detail-side-banners"],
+html.tt-opt-autoHideVideoList:not(.tt-show-video-list) [data-e2e="video-detail-anchoring-panel"],
+html.tt-opt-autoHideVideoList:not(.tt-show-video-list) .tt-target-relatedPanel,
+html.tt-opt-autoHideVideoList:not(.tt-show-video-list) :has([data-e2e="video-detail-anchoring-panel"]):not(:has(video, [data-e2e="anchoring-player-column"], [data-e2e="feed-video"])),
+html.tt-opt-autoHideVideoList:not(.tt-show-video-list) :has([class*="tux-tabbar__"]):not(:has(video, [data-e2e="anchoring-player-column"], [data-e2e="feed-video"])) {
+  display: none !important;
+}
+
+html.tt-route-video.tt-opt-autoHideVideoList:not(.tt-show-video-list) #column-list-container {
+  padding-right: 0 !important;
+}
+
+html.tt-route-video.tt-opt-autoHideVideoList:not(.tt-show-video-list) [data-e2e="feed-video"] {
+  max-width: none !important;
+  width: 100% !important;
+  flex: 1 1 auto !important;
+}
+
+html.tt-route-video.tt-opt-autoHideVideoList:not(.tt-show-video-list) [data-e2e="feed-video"]>canvas {
+  margin-inline: auto !important;
+}
+
+html.tt-route-video.tt-opt-autoHideVideoList:not(.tt-show-video-list) [data-e2e="feed-video"] video {
+  object-fit: contain !important;
+}
+
 html[data-theme="dark"].tt-minimalist-feed,
 html[data-theme="dark"].tt-minimalist-feed body {
   background: #000 !important;
@@ -79,6 +105,19 @@ html.tt-minimalist-feed.tt-route-video main[id^="main-content-"] {
   width: 100vw !important;
   max-width: 100vw !important;
   margin: 0 auto !important;
+}
+
+html.tt-minimalist-feed.tt-route-video div#main-content-video_detail {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  margin: 0 !important;
+}
+
+html.tt-minimalist-feed.tt-iv-comments.tt-route-video div#main-content-video_detail {
+  width: calc(100vw - var(--tt-comments-width, 350px)) !important;
+  max-width: calc(100vw - var(--tt-comments-width, 350px)) !important;
+  margin-right: auto !important;
+  margin-left: 0 !important;
 }
 
 html.tt-minimalist-feed [class*="DivFeedPageVideoItem"],
@@ -169,6 +208,20 @@ html.tt-opt-squareCorners [class*="SectionMediaCardContainer"] [class*="BasePlay
 html.tt-opt-squareCorners [class*="SectionMediaCardContainer"] [class*="DivMediaCardOverlay"],
 html.tt-opt-squareCorners [class*="SectionMediaCardContainer"] [class*="DivMediaCardOverlayBottomSection"],
 html.tt-opt-squareCorners [class*="SectionMediaCardContainer"] [class*="DivMediaCardOverlayBottom"] {
+  border-radius: 0 !important;
+}
+
+html.tt-opt-squareCorners #column-list-container,
+html.tt-opt-squareCorners article[data-e2e="recommend-list-item-container"],
+html.tt-opt-squareCorners article[data-e2e="recommend-list-item-container"]>div,
+html.tt-opt-squareCorners [data-e2e="feed-video"],
+html.tt-opt-squareCorners [data-e2e="feed-video"]>div,
+html.tt-opt-squareCorners [data-e2e="feed-video"]>div>div,
+html.tt-opt-squareCorners [data-e2e="feed-video"] [style*="border-radius"],
+html.tt-opt-squareCorners [data-e2e="anchoring-ambient"],
+html.tt-opt-squareCorners [data-e2e="anchoring-ambient"]>div,
+html.tt-opt-squareCorners [data-e2e="anchoring-chrome-host"],
+html.tt-opt-squareCorners [data-e2e="anchoring-player-column"] {
   border-radius: 0 !important;
 }
 
@@ -366,11 +419,12 @@ html.tt-opt-hideScrollbar.tt-minimalist-feed body::-webkit-scrollbar {
   display: none !important;
 }
 
+html.tt-hide-sidebar .tt-target-sidebar,
+html.tt-hide-sidebar #app>div>div:has([data-e2e="nav-foryou"]):not(:has(main[id^="main-content-"], article[data-e2e="recommend-list-item-container"])),
 html.tt-hide-sidebar [class*="BaseBodyContainer"]>div:has([data-e2e="nav-foryou"]),
 html.tt-hide-sidebar [class*="DivSideNavPlaceholderContainer"],
 html.tt-hide-sidebar [class*="DivSideNavContainer"] {
-  visibility: hidden !important;
-  pointer-events: none !important;
+  display: none !important;
 }
 
 html.tt-route-profile [class*="BaseBodyContainer"]>div:has([data-e2e="nav-foryou"]),
@@ -380,38 +434,53 @@ html.tt-route-profile [class*="DivSideNavContainer"] {
   pointer-events: auto !important;
 }
 
-html.tt-hide-headerPills #top-right-action-bar,
-html.tt-hide-headerPills #app-header [class*="DivHeaderRightContainer"],
-html.tt-hide-headerPills #app-header>div:not(:has([data-e2e="tiktok-logo"])):not(:has([data-e2e="search-box"])):not(:has(form)),
-html.tt-hide-headerPills #app-header>div>div:not(:has([data-e2e="tiktok-logo"])):not(:has([data-e2e="search-box"])):not(:has(form)),
-html.tt-hide-headerPills #app-header>[class*="DivHeaderWrapperMain"]>div:last-child:not(:first-child),
-html.tt-hide-headerPills #app-header>div:last-child:not(:first-child):not(:has(form)),
-html.tt-hide-headerPills [class*="VideoDetailContentPanelSpacer"],
+html.tt-hide-caption .tt-target-caption,
+html.tt-hide-caption [data-e2e="anchoring-description-layer"],
 html.tt-hide-caption [class*="DivMediaCardOverlayBottomSection"],
+html.tt-hide-progressBar .tt-target-progressBar,
+html.tt-hide-progressBar [data-e2e="anchoring-progress-bar"],
 html.tt-hide-progressBar [class*="DivVideoProgressContainer"] {
   display: none !important;
 }
 
+html.tt-hide-playbackControls .tt-target-playbackControls,
+html.tt-hide-playbackControls [data-e2e="anchoring-playback-chrome"] [role="toolbar"],
+html.tt-hide-playbackControls [class*="DivControlBarContainer"],
+html.tt-hide-playbackControls [class*="DivBottomControlContainer"] {
+  display: none !important;
+}
+
+html.tt-hide-navButtons .tt-target-navButtons,
+html.tt-hide-navButtons [data-e2e="anchoring-scroll-controls"],
 html.tt-hide-navButtons [class*="DivFeedNavigationContainer"],
+html.tt-hide-avatar .tt-target-avatar,
+html.tt-hide-avatar [data-e2e="cinema-creator-avatar"],
+html.tt-hide-avatar [data-e2e="cinema-video-info-follow"],
+html.tt-hide-avatar [data-e2e="video-author-avatar"],
+html.tt-hide-avatar [data-e2e="feed-follow"],
 html.tt-hide-avatar [class*="DivAvatarActionItemContainer"],
+html.tt-hide-likeButton .tt-target-likeButton,
 html.tt-hide-likeButton [data-e2e="like-icon"],
 html.tt-hide-likeButton [data-e2e="like-count"],
+html.tt-hide-commentButton .tt-target-commentButton,
 html.tt-hide-commentButton [data-e2e="comment-icon"],
 html.tt-hide-commentButton [data-e2e="comment-count"],
+html.tt-hide-favoriteButton .tt-target-favoriteButton,
 html.tt-hide-favoriteButton [data-e2e="favorite-icon"],
 html.tt-hide-favoriteButton [data-e2e="favorite-count"],
+html.tt-hide-shareButton .tt-target-shareButton,
 html.tt-hide-shareButton [data-e2e="share-icon"],
 html.tt-hide-shareButton [data-e2e="share-count"],
-html.tt-hide-musicButton [data-e2e="video-music"] {
-  visibility: hidden !important;
-  pointer-events: none !important;
-  height: 0 !important;
-  min-height: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: none !important;
-  opacity: 0 !important;
-  overflow: hidden !important;
+html.tt-hide-musicButton .tt-target-musicButton,
+html.tt-hide-musicButton .tt-target-tagSpacer,
+html.tt-hide-musicButton [data-e2e="video-music"],
+html.tt-hide-musicButton a[href^="/music/"],
+html.tt-hide-musicButton a[href*="/music/"][aria-label*="music" i],
+html.tt-hide-musicButton .tt-target-caption a[href*="/tag/"],
+html.tt-hide-musicButton [data-e2e="video-desc"] a[href*="/tag/"],
+html.tt-hide-musicButton [data-e2e="anchoring-description-layer"] a[href*="/tag/"],
+html.tt-hide-musicButton [class*="DivMediaCardOverlayBottomSection"] a[href*="/tag/"] {
+  display: none !important;
 }
 
 #tt-minimalist-feed-ui,
