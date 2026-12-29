@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         TikTok Control Panel
 // @namespace    https://tampermonkey.net/
-// @version      1.4
+// @version      1.5
 // @description  Control panel for TikTok: customize element visibility (sidebar, action bar, captions, pills...), enable background playback, arrow seeking, spacebar to pause, minimalist mode...
 // @author       ElectricArdvark https://github.com/ElectricArdvark
 // @updateURL    https://raw.githubusercontent.com/ElectricArdvark/Tiktok-control-panel/main/userscript/tiktok-control-panel.user.js
@@ -168,7 +168,7 @@ html:not([data-theme="dark"]).${ROOT_CLS} #column-list-container {
 
 html.${ROOT_CLS}.tt-route-video [class*="BaseBodyContainer"],
 html.${ROOT_CLS}.tt-route-video [class*="DivMainContainer"],
-html.${ROOT_CLS}.tt-route-video main[id^="main-content-"] {
+html.${ROOT_CLS}.tt-route-video main[id$="_detail"] {
   display: flex !important;
   justify-content: center !important;
   align-items: center !important;
@@ -337,7 +337,7 @@ html.${ROOT_CLS} [class*="DivBodyContainer"] {
 
 html.${ROOT_CLS}.${COMMENTS_CLS}.tt-route-video [class*="BaseBodyContainer"],
 html.${ROOT_CLS}.${COMMENTS_CLS}.tt-route-video [class*="DivMainContainer"],
-html.${ROOT_CLS}.${COMMENTS_CLS}.tt-route-video main[id^="main-content-"],
+html.${ROOT_CLS}.${COMMENTS_CLS}.tt-route-video main[id$="_detail"],
 html.${ROOT_CLS}.${COMMENTS_CLS}.tt-route-video [class*="DivLeftContainer"] {
   width: calc(100vw - var(--tt-comments-width, 350px)) !important;
   max-width: calc(100vw - var(--tt-comments-width, 350px)) !important;
@@ -353,6 +353,15 @@ html.${ROOT_CLS}.${COMMENTS_CLS}:not(.tt-route-video) [class*="DivMainContainer"
   max-width: calc(100vw - var(--tt-comments-width, 350px)) !important;
   margin: 0 !important;
   transition: width 0.3s ease, max-width 0.3s ease !important;
+}
+
+html.${ROOT_CLS}.${COMMENTS_CLS}.tt-inline-comments main[id^="main-content-"],
+html.${ROOT_CLS}.${COMMENTS_CLS}.tt-inline-comments [class*="DivMainContainer"] {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  margin: 0 !important;
+  align-items: stretch !important;
+  transition: none !important;
 }
 
 html.${ROOT_CLS}.${COMMENTS_CLS} [class*="SectionActionBarContainer"] {
@@ -803,13 +812,34 @@ html.${ROOT_CLS} [class*="DivTabContainer"] {
     return !isSearchRoute() && !!location.pathname.match(/^\/@[^/]+\/(video|photo)\/\d+/);
   }
 
+  function isExploreRoute() {
+    const p = location.pathname.replace(/\/+$/, '') || '/';
+    return p === '/explore';
+  }
+
+  function isFeedLayout() {
+    const main = document.querySelector('#app main[id^="main-content-"]');
+    return !!main && /^main-content-(homepage|following|friends)/.test(main.id);
+  }
+
+  function isOverlayVideoModal() {
+    return !!document.querySelector(
+      '[data-browser-mode-open="true"], [data-e2e="browse-close"], [data-e2e="browse-video"]'
+    );
+  }
+
+  function isModalSourceRoute() {
+    if (isSearchRoute() || isOnVideoUrl()) return false;
+    return !onFeedRoute();
+  }
+
   function isProfileRoute() {
     return !isSearchRoute() && /^\/@[^/]+/.test(location.pathname) && !isOnVideoUrl();
   }
 
   function isProfileVideoModal() {
     if (!isOnVideoUrl()) return false;
-    return openedFromProfile || !!document.querySelector(
+    return openedFromModalRoute || isOverlayVideoModal() || !!document.querySelector(
       '[data-e2e="user-post-item"], [data-e2e="user-post-item-list"], [data-e2e="user-profile-header"], [data-e2e="browse-close"], [class*="DivShareLayoutMain"], [class*="ShareLayoutHeader"]'
     );
   }
@@ -827,6 +857,14 @@ html.${ROOT_CLS} [class*="DivTabContainer"] {
     );
   }
 
+  function hasInlineFeedComments() {
+    const sidebar = document.querySelector('[data-e2e="comment-sidebar"]');
+    if (!sidebar) return false;
+    if (sidebar.closest('[class*="AsideOneColumnSidebar"], [class*="DivCommentContainer"], [class*="AsideCommentSidebar"], [class*="DivCommentSidebar"], [class*="DivCommentSidebarTransitionWrapper"]')) return false;
+    const main = sidebar.closest('main[id^="main-content-"]');
+    return !!main && /^main-content-(homepage|following|friends)/.test(main.id);
+  }
+
   function cinemaOpen() {
     return !!document.querySelector('[class*="DivCinemaModeRoot"]');
   }
@@ -834,7 +872,11 @@ html.${ROOT_CLS} [class*="DivTabContainer"] {
   function onMinimalistRoute() {
     if (isSearchRoute()) return false;
     if (isProfileVideoModal()) return false;
-    return onFeedRoute() || isOnVideoUrl();
+    return onFeedRoute() || isOnVideoUrl() || isFeedLayout();
+  }
+
+  function isVideoDetailRoute() {
+    return isOnVideoUrl() && !isFeedLayout() && !isProfileVideoModal();
   }
 
   const SVG_CLOSE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
@@ -1696,8 +1738,9 @@ html.${ROOT_CLS} [class*="DivTabContainer"] {
     setStorage(STORAGE_KEYS.SETTINGS, settings);
     const html = document.documentElement;
     const isSearch = isSearchRoute();
+    const suppressStyles = isSearch || isExploreRoute() || isProfileVideoModal();
 
-    if (isSearch) {
+    if (suppressStyles) {
       [...CSS_OPTION_KEYS, ...VISIBILITY_KEYS].forEach(key => {
         html.classList.remove('tt-opt-' + key);
         html.classList.remove('tt-hide-' + key);
@@ -1783,8 +1826,9 @@ html.${ROOT_CLS} [class*="DivTabContainer"] {
     html.classList.toggle(ROOT_CLS, active);
     html.classList.toggle(COMMENTS_CLS, active && commentsOpen());
     html.classList.toggle('tt-comments-open', !isSearch && commentsOpen());
+    html.classList.toggle('tt-inline-comments', !isSearch && hasInlineFeedComments());
     html.classList.toggle('tt-show-video-list', !isSearch && (window._ttVideoListUnhidden || commentsOpen()));
-    html.classList.toggle('tt-route-video', !isSearch && isOnVideoUrl());
+    html.classList.toggle('tt-route-video', !isSearch && isVideoDetailRoute());
     html.classList.toggle('tt-route-profile', !isSearch && isProfileRoute());
 
     applySettings();
@@ -1921,7 +1965,7 @@ html.${ROOT_CLS} [class*="DivTabContainer"] {
   window._ttVideoListUnhidden = false;
   let lastVideoUrl = location.href;
   let navigatedByLink = false;
-  let openedFromProfile = isProfileRoute();
+  let openedFromModalRoute = isModalSourceRoute();
 
   document.addEventListener('click', (e) => {
     const link = e.target.closest('a');
@@ -1937,13 +1981,13 @@ html.${ROOT_CLS} [class*="DivTabContainer"] {
   }, true);
 
   setInterval(() => {
-    if (isProfileRoute()) {
-      openedFromProfile = true;
-    } else if (!isOnVideoUrl()) {
-      openedFromProfile = false;
+    if (isModalSourceRoute()) {
+      openedFromModalRoute = true;
+    } else if (!isOnVideoUrl() || onFeedRoute()) {
+      openedFromModalRoute = false;
     }
 
-    const key = location.pathname + location.search + '|' + enabled + '|' + commentsOpen() + '|' + isProfileVideoModal();
+    const key = location.pathname + location.search + '|' + enabled + '|' + commentsOpen() + '|' + hasInlineFeedComments() + '|' + isProfileVideoModal();
     if (key !== lastKey) {
       lastKey = key;
       apply();
@@ -1967,10 +2011,10 @@ html.${ROOT_CLS} [class*="DivTabContainer"] {
   }, 500);
 
   window.addEventListener('popstate', () => {
-    if (isProfileRoute()) {
-      openedFromProfile = true;
-    } else if (!isOnVideoUrl()) {
-      openedFromProfile = false;
+    if (isModalSourceRoute()) {
+      openedFromModalRoute = true;
+    } else if (!isOnVideoUrl() || onFeedRoute()) {
+      openedFromModalRoute = false;
     }
     apply();
   });

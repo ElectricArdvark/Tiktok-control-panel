@@ -98,7 +98,7 @@ html:not([data-theme="dark"]).tt-minimalist-feed #column-list-container {
 
 html.tt-minimalist-feed.tt-route-video [class*="BaseBodyContainer"],
 html.tt-minimalist-feed.tt-route-video [class*="DivMainContainer"],
-html.tt-minimalist-feed.tt-route-video main[id^="main-content-"] {
+html.tt-minimalist-feed.tt-route-video main[id$="_detail"] {
   display: flex !important;
   justify-content: center !important;
   align-items: center !important;
@@ -286,7 +286,7 @@ html.tt-minimalist-feed [class*="DivBodyContainer"] {
 
 html.tt-minimalist-feed.tt-iv-comments.tt-route-video [class*="BaseBodyContainer"],
 html.tt-minimalist-feed.tt-iv-comments.tt-route-video [class*="DivMainContainer"],
-html.tt-minimalist-feed.tt-iv-comments.tt-route-video main[id^="main-content-"],
+html.tt-minimalist-feed.tt-iv-comments.tt-route-video main[id$="_detail"],
 html.tt-minimalist-feed.tt-iv-comments.tt-route-video [class*="DivLeftContainer"] {
   width: calc(100vw - var(--tt-comments-width, 350px)) !important;
   max-width: calc(100vw - var(--tt-comments-width, 350px)) !important;
@@ -302,6 +302,15 @@ html.tt-minimalist-feed.tt-iv-comments:not(.tt-route-video) [class*="DivMainCont
   max-width: calc(100vw - var(--tt-comments-width, 350px)) !important;
   margin: 0 !important;
   transition: width 0.3s ease, max-width 0.3s ease !important;
+}
+
+html.tt-minimalist-feed.tt-iv-comments.tt-inline-comments main[id^="main-content-"],
+html.tt-minimalist-feed.tt-iv-comments.tt-inline-comments [class*="DivMainContainer"] {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  margin: 0 !important;
+  align-items: stretch !important;
+  transition: none !important;
 }
 
 html.tt-minimalist-feed.tt-iv-comments [class*="SectionActionBarContainer"] {
